@@ -4,7 +4,7 @@ import PublicationCard from "./PublicationCard";
 import AddResearchModal from "./AddResearchModal";
 import RecentResearch from "./RecentResearch";
 
-export default function DashboardPage({ publications, onResearchAdded }) {
+export default function DashboardPage({ publications}) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [recentPublications, setRecentPublications] = useState([]);
@@ -35,6 +35,10 @@ export default function DashboardPage({ publications, onResearchAdded }) {
     });
   };
 
+  function publicationlength(){
+    publications.length=publications.length+1
+  }
+
   return (
     <div className="min-h-screen  text-white p-8">
       <div className="flex justify-between items-center mb-4">
@@ -46,7 +50,7 @@ export default function DashboardPage({ publications, onResearchAdded }) {
           ADD Research
         </button>
       </div>
-      <AddResearchModal show={show} onClose={() => setShow(false)} onResearchAdded={onResearchAdded} />
+      <AddResearchModal show={show} onClose={() => setShow(false)} publicationlength={publicationlength} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
@@ -54,14 +58,7 @@ export default function DashboardPage({ publications, onResearchAdded }) {
           <h2 className="text-2xl font-bold text-white">Total Publications</h2>
           <p className="text-cyan-300 text-3xl mt-2">{publications.length}</p>
         </div>
-        <div className="bg-gradient-to-r from-teal-700 to-cyan-700 p-6 rounded-xl shadow-lg flex flex-col items-center">
-          <h2 className="text-2xl font-bold text-white">Filtered</h2>
-          <p className="text-cyan-300 text-3xl mt-2">{filteredPublications.length}</p>
-        </div>
-        <div className="bg-gradient-to-r from-pink-700 to-red-700 p-6 rounded-xl shadow-lg flex flex-col items-center">
-          <h2 className="text-2xl font-bold text-white">Categories</h2>
-          <p className="text-cyan-300 text-3xl mt-2">{categories.length - 1}</p>
-        </div>
+        
       </div>
 
       {/* Recently Opened / Added Toggle */}
@@ -100,7 +97,7 @@ export default function DashboardPage({ publications, onResearchAdded }) {
           </div>
         )}
 
-        {activeView === 'added' && <RecentResearch />}
+        {activeView === 'added' && <RecentResearch  />}
       </div>
     </div>
   );

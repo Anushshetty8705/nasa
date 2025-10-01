@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 
-const AddResearchModal = ({ show, onClose, onResearchAdded }) => {
+const AddResearchModal = ({ show, onClose,publicationlength }) => {
   const [title, setTitle] = useState('');
   const [link, setLink] = useState('');
   const [titleError, setTitleError] = useState('');
@@ -55,6 +55,7 @@ title: title
         toast.dismiss(toastId);
 
         if (result.error === "false") {
+          publicationlength()
           setLoading(false)
           onClose()
           toast.success('Added successfully!',{theme: "dark"});
