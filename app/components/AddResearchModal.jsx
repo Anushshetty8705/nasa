@@ -1,134 +1,185 @@
-// components/AddResearchModal.js
-import { useState } from 'react';
-import { toast } from 'react-toastify';
+'use client';
 
-const AddResearchModal = ({ show, onClose,publicationlength }) => {
-  const [title, setTitle] = useState('');
-  const [link, setLink] = useState('');
-  const [titleError, setTitleError] = useState('');
-  const [linkError, setLinkError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+import { useState, useEffect } from 'react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
-  const handleAdd = async () => {
-    let valid = true;
-    if (!title.trim()) {
-      setTitleError('Research title is required.');
-      valid = false;
-    } else {
-      setTitleError('');
-    }
+const RecentResearch = () => {
+  const [recentResearch, setRecentResearch] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [aiSummary, setAiSummary] = useState('');
+  const [keyPoints, setKeyPoints] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
 
-    if (!link.trim()) {
-      setLinkError('Research link is required.');
-      valid = false;
-    } else if (!/^https?:\/\/.+/.test(link)) {
-      setLinkError('Please enter a valid URL.');
-      valid = false;
-    } else {
-      setLinkError('');
-    }
-
-    if (valid) {
-      setLoading(true);
-      setError('');
-    const toastId = toast.loading('Adding.....',{theme: "dark"});
-    const myHeaders = new Headers();
-    myHeaders.append("Content-Type", "application/json");
-
-    const raw = JSON.stringify({
-link: link,
-title: title
-    });
-
-    const requestOptions = {
-      method: "POST",
-      headers: myHeaders,
-      body: raw,
-      redirect: "follow"
+  useEffect(() => {
+    const fetchRecentResearch = async () => {
+      try {
+        const response = await fetch('/api/recent-research');
+        if (!response.ok) throw new Error('Failed to fetch recent research');
+        const data = await response.json();
+        setRecentResearch(data.research || data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     };
+    fetchRecentResearch();
+  }, []);
 
-    fetch("/api/research", requestOptions)
-      .then((response) => response.json())
-      .then((result) => {
-        console.log(result)
-        toast.dismiss(toastId);
+  const handleCardClick = (title) => {
+    toast.success(`You clicked on "${title}"`, { autoClose: 3000 });
+  };
 
-        if (result.error === "false") {
-          publicationlength()
-          setLoading(false)
-          onClose()
-          toast.success('Added successfully!',{theme: "dark"});
-        } else {
-          setLoading(false)
-          toast.error(result.message || "failed", {theme: "dark"});
-        }
-      })
-      .catch((error) => console.error(error));
+  const handleAIClick = async (e, item) => {
+    e.stopPropagation();
+    setLoadingSummary(true);
+    setAiSummary('');
+    setKeyPoints([]);
+    setSelectedItem(item);
+
+    try {
+      const res = await fetch('/api/ai-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ link: item.link, title: item.title }),
+      });
+      const data = await res.json();
+      setAiSummary(data.aiSummary || 'No summary available.');
+      setKeyPoints(data.keyPoints || []);
+    } catch (err) {
+      console.error(err);
+      setAiSummary('Error generating summary.');
+    } finally {
+      setLoadingSummary(false);
     }
   };
 
-  if (!show) {
-    return null;
-  }
+  const closeAISummary = () => {
+    setAiSummary('');
+    setKeyPoints([]);
+    setSelectedItem(null);
+    setLoadingSummary(false);
+  };
+
+  if (loading) return <p className="text-gray-400 text-center p-4">Loading recent research...</p>;
+  if (error) return <p className="text-red-500 text-center p-4">Error: {error}</p>;
 
   return (
-    <div className="fixed inset-0 bg-transparent bg-opacity-25 backdrop-blur-sm flex justify-center items-center z-50">
-      <div className="bg-gray-800 rounded-lg shadow-xl p-8 w-full max-w-md relative">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
-          aria-label="Close modal"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+    <div className=" shadow-lg rounded-lg p-4 sm:p-6 md:p-8 relative max-w-7xl mx-auto">
+      <ToastContainer />
+      <h2 className="text-2xl sm:text-3xl font-bold text-cyan-300 mb-6 text-center">
+        Recent Research
+      </h2>
 
-        <h3 className="text-2xl font-bold text-white mb-6 text-center">ADD RESEARCH</h3>
+      {/* Responsive grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {recentResearch.map((item) => (
+          <div
+            key={item._id}
+            className="border border-gray-700 rounded-xl p-5 bg-gradient-to-br from-gray-800 to-gray-900 cursor-pointer hover:scale-[1.03] transform transition-all duration-300 flex flex-col justify-between shadow-xl"
+            onClick={() => handleCardClick(item.title)}
+          >
+            <h3 className="text-lg sm:text-xl font-semibold text-cyan-300 mb-2 text-center sm:text-left">
+              {item.title}
+            </h3>
+            {item.description && (
+              <p className="text-gray-400 text-sm sm:text-base text-center sm:text-left">
+                {item.description}
+              </p>
+            )}
 
-        <div className="space-y-6">
-          <div>
-            <label htmlFor="title" className="block text-sm font-medium text-gray-300 mb-2">
-              RESEARCH TITLE
-            </label>
-            <input
-              id="title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={`w-full bg-gray-700 border ${titleError ? 'border-red-500' : 'border-gray-600'} text-white rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            />
-            {titleError && <p className="text-red-500 text-xs mt-1">{titleError}</p>}
+            <div className="flex flex-col sm:flex-row gap-3 justify-center sm:justify-between mt-4">
+              <a
+                href={item.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto text-center px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-full hover:from-blue-700 hover:to-cyan-700 transition-all duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Read
+              </a>
+              <button
+                onClick={(e) => handleAIClick(e, item)}
+                className="w-full sm:w-auto text-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-200"
+              >
+                🤖 AI Summary
+              </button>
+            </div>
           </div>
+        ))}
+      </div>
 
-          <div>
-            <label htmlFor="link" className="block text-sm font-medium text-gray-300 mb-2">
-              RESEARCH LINK
-            </label>
-            <input
-              id="link"
-              type="url"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              className={`w-full bg-gray-700 border ${linkError ? 'border-red-500' : 'border-gray-600'} text-white rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            />
-            {linkError && <p className="text-red-500 text-xs mt-1">{linkError}</p>}
+      {/* AI Summary Modal */}
+      {selectedItem && (
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm z-50 p-2 sm:p-4"
+          onClick={closeAISummary}
+        >
+          <div
+            className="bg-gradient-to-r from-blue-900 via-purple-900 to-cyan-900 p-4 sm:p-6 rounded-2xl w-full max-w-lg sm:max-w-xl shadow-2xl border border-cyan-400 flex flex-col max-h-[85vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl sm:text-2xl text-cyan-300 font-semibold">
+                {selectedItem.title}
+              </h2>
+              <button
+                onClick={closeAISummary}
+                className="text-gray-300 hover:text-white font-bold text-xl"
+              >
+                ✖
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto scrollbar-hide px-1">
+              {loadingSummary ? (
+                <p className="text-gray-200 text-lg animate-pulse text-center">Generating summary...</p>
+              ) : (
+                <>
+                  <h3 className="text-2xl sm:text-3xl text-green-300 font-semibold mb-2 text-start">
+                    Summary
+                  </h3>
+                  <p className="text-gray-200 text-sm sm:text-base leading-relaxed">
+                    {aiSummary}
+                  </p>
+
+                  {keyPoints.length > 0 && (
+                    <>
+                      <h3 className="text-2xl sm:text-3xl text-green-300 font-semibold mb-2 text-start mt-4">
+                        Key Points
+                      </h3>
+                      <ul className="text-gray-200 list-disc ml-5 sm:ml-6 mt-2 space-y-1 text-sm sm:text-base">
+                        {keyPoints.map((kp, i) => (
+                          <li key={i}>{kp}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="mt-4 flex justify-center sm:justify-end">
+              <a
+                href={selectedItem.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-full hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 text-sm sm:text-base"
+              >
+                Read Publication
+              </a>
+            </div>
           </div>
         </div>
-
-        {error && <p className="text-red-500 text-sm mt-4 text-center">{error}</p>}
-
-        <button
-          onClick={handleAdd}
-          disabled={loading}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md mt-8 transition-colors disabled:bg-gray-500"
-        >
-          {loading ? 'Adding...' : 'Add Research'}
-        </button>
-      </div>
+      )}
     </div>
   );
 };
 
-export default AddResearchModal;
+export default RecentResearch;

@@ -7,8 +7,7 @@ import PublicationCard from "./components/PublicationCard";
 import TrendingTopics from "./components/TrendingTopics";
 import DashboardPage from "./components/DashBoard";
 import Papa from "papaparse";
-import Team from "./components/Team";
-import Usecase from "./components/Usecase";
+
 
 // Helper to sanitize HTML from AI summary
 function stripHTML(htmlString) {
@@ -165,10 +164,6 @@ export default function Home() {
         )}
       </div>
     );
-  } else if (activeTab === "usecases") {
-    content = <UseCasesContent />;
-  } else if (activeTab === "team") {
-    content = <TeamContent />;
   } else if (activeTab === "admin") {
     content = <AdminContent />;
   }
@@ -250,18 +245,9 @@ function BiosciencePage({
   );
 }
 
-// ------------------ Other Sections ------------------
-function UseCasesContent() {
-  return (
-      <Usecase/>
-  );
-}
 
-function TeamContent() {
-  return (
-   <Team/>
-  );
-}
+
+
 
 function AdminContent() {
   return (
