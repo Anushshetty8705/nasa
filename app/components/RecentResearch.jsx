@@ -95,7 +95,7 @@ const RecentResearch = () => {
   href={item.link}
   target="_blank"
   rel="noopener noreferrer"
-  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 md:text-sm"
+  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 md:text-sm md:py-2"
   onClick={(e) => e.stopPropagation()}
 >
   Read
