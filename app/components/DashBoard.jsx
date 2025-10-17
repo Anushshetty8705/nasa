@@ -4,20 +4,20 @@ import PublicationCard from "./PublicationCard";
 import AddResearchModal from "./AddResearchModal";
 import RecentResearch from "./RecentResearch";
 
-export default function DashboardPage({ publications}) {
+export default function DashboardPage({ publications }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [recentPublications, setRecentPublications] = useState([]);
   const [show, setShow] = useState(false);
-  const [activeView, setActiveView] = useState('opened');
+  const [activeView, setActiveView] = useState("opened");
 
-  // Load recent publications from localStorage on mount
+  // Load recent publications from localStorage
   useEffect(() => {
     const stored = localStorage.getItem("recentPublications");
     if (stored) setRecentPublications(JSON.parse(stored));
   }, []);
 
-  // Apply search + filter
+  // Search + Filter logic
   const filteredPublications = publications.filter(
     (pub) =>
       pub.title.toLowerCase().includes(search.toLowerCase()) &&
@@ -26,7 +26,7 @@ export default function DashboardPage({ publications}) {
 
   const categories = ["All", ...new Set(publications.map((p) => p.category))];
 
-  // Function to update recent publications dynamically
+  // Add publication to "recently opened"
   const addToRecent = (pub) => {
     setRecentPublications((prev) => {
       const updated = [pub, ...prev.filter((p) => p.link !== pub.link)].slice(0, 10);
@@ -35,22 +35,30 @@ export default function DashboardPage({ publications}) {
     });
   };
 
-  function publicationlength(){
-    publications.length=publications.length+1
+  // Just a sample function for demo
+  function publicationlength() {
+    console.log("Publication count updated:", publications.length + 1);
   }
 
   return (
-    <div className="min-h-screen  text-white p-8">
+    <div className="min-h-screen text-white p-8">
+      {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-4xl font-bold mb-6 text-cyan-400">Research Dashboard</h1>
         <button
           className="bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-colors"
-          onClick={() => setShow(true)}
+          onClick={() => { setShow(true); console.log("Add Research button clicked"); }}
         >
           ADD Research
         </button>
       </div>
-      <AddResearchModal show={show} onClose={() => setShow(false)} publicationlength={publicationlength} />
+
+      {/* Add Research Modal */}
+      <AddResearchModal
+        show={show}
+        onClose={() => setShow(false)}
+        publicationlength={publicationlength}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
@@ -58,27 +66,35 @@ export default function DashboardPage({ publications}) {
           <h2 className="text-2xl font-bold text-white">Total Publications</h2>
           <p className="text-cyan-300 text-3xl mt-2">{publications.length}</p>
         </div>
-        
       </div>
 
-      {/* Recently Opened / Added Toggle */}
+      {/* View Switch: Recently Opened / Added */}
       <div className="mb-10">
         <div className="flex border-b border-gray-700 mb-4">
           <button
-            className={`px-4 py-2 text-lg font-medium ${activeView === 'opened' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-gray-400 hover:text-white'}`}
-            onClick={() => setActiveView('opened')}
+            className={`px-4 py-2 text-lg font-medium ${
+              activeView === "opened"
+                ? "text-cyan-400 border-b-2 border-cyan-400"
+                : "text-gray-400 hover:text-white"
+            }`}
+            onClick={() => setActiveView("opened")}
           >
             Recently Opened
           </button>
           <button
-            className={`px-4 py-2 text-lg font-medium ${activeView === 'added' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-gray-400 hover:text-white'}`}
-            onClick={() => setActiveView('added')}
+            className={`px-4 py-2 text-lg font-medium ${
+              activeView === "added"
+                ? "text-cyan-400 border-b-2 border-cyan-400"
+                : "text-gray-400 hover:text-white"
+            }`}
+            onClick={() => setActiveView("added")}
           >
             Recently Added
           </button>
         </div>
 
-        {activeView === 'opened' && (
+        {/* Recently Opened Section */}
+        {activeView === "opened" && (
           <div>
             {recentPublications.length === 0 ? (
               <p className="text-gray-400">No recent publications.</p>
@@ -97,7 +113,8 @@ export default function DashboardPage({ publications}) {
           </div>
         )}
 
-        {activeView === 'added' && <RecentResearch  />}
+        {/* Recently Added Section */}
+        {activeView === "added" && <RecentResearch />}
       </div>
     </div>
   );

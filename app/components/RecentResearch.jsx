@@ -68,8 +68,10 @@ const RecentResearch = () => {
   if (error) return <p className="text-red-500">Error: {error}</p>;
 
   return (
-    <div className="bg-gray-800 shadow-lg rounded-lg p-6 relative">
+    <div className="shadow-lg rounded-lg p-6 relative">
       <ToastContainer />
+
+      {/* Research Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {recentResearch.map((item) => (
           <div
@@ -77,18 +79,28 @@ const RecentResearch = () => {
             className="border border-gray-700 rounded-lg p-6 bg-gradient-to-br from-gray-800 to-gray-900 cursor-pointer hover:scale-105 transform transition-all duration-300 flex flex-col justify-between shadow-lg"
             onClick={() => handleCardClick(item.title)}
           >
-            <h3 className="text-xl font-semibold text-cyan-300">{item.title}</h3>
-            {item.description && <p className="text-gray-400">{item.description}</p>}
-            <div className="flex space-x-4 justify-between mt-4">
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-full hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 md:px-1 md:py-1"
-                onClick={(e) => e.stopPropagation()}
-              >
-                Read
-              </a>
+            <div>
+              <h3 className="text-xl font-semibold text-cyan-300 mb-2">{item.title}</h3>
+
+              {/* Display category */}
+              <p className="text-sm text-gray-400 italic mb-3">
+                Category: <span className="text-cyan-400">{item.category || 'Uncategorized'}</span>
+              </p>
+
+              {item.description && <p className="text-gray-400 text-sm">{item.description}</p>}
+            </div>
+
+            <div className="flex space-x-4 justify-between mt-4 ">
+             <a
+  href={item.link}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md hover:from-blue-700 hover:to-cyan-700 transition-all duration-200"
+  onClick={(e) => e.stopPropagation()}
+>
+  Read
+</a>
+
               <button
                 onClick={(e) => handleAIClick(e, item)}
                 className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-200"
@@ -110,7 +122,6 @@ const RecentResearch = () => {
             className="bg-gradient-to-r from-blue-900 via-purple-900 to-cyan-900 p-6 rounded-2xl max-w-xl w-full shadow-2xl border border-cyan-400 flex flex-col max-h-[80vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-2xl text-cyan-300">{selectedItem.title}</h2>
               <button
@@ -121,7 +132,6 @@ const RecentResearch = () => {
               </button>
             </div>
 
-            {/* Content */}
             <div className="flex-1 overflow-y-auto scrollbar-hide">
               {loadingSummary ? (
                 <p className="text-gray-200 text-lg animate-pulse">Generating summary...</p>
@@ -144,7 +154,6 @@ const RecentResearch = () => {
               )}
             </div>
 
-            {/* Fixed Button */}
             <div className="mt-4 flex justify-end">
               <a
                 href={selectedItem.link}

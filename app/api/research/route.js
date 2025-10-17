@@ -21,6 +21,8 @@ const db = client.db('test'); // now this works
     const result = await collection.insertOne({
       title: body.title,
       link: body.link,
+      description: body.description,
+      category: body.category,
       createdAt: new Date(),
     });
 
