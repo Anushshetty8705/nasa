@@ -61,12 +61,7 @@ export default function DashboardPage({ publications }) {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-        <div className="bg-gradient-to-r from-purple-700 to-blue-700 p-6 rounded-xl shadow-lg flex flex-col items-center">
-          <h2 className="text-2xl font-bold text-white">Total Publications</h2>
-          <p className="text-cyan-300 text-3xl mt-2">{publications.length}</p>
-        </div>
-      </div>
+    \
 
       {/* View Switch: Recently Opened / Added */}
       <div className="mb-10">
@@ -99,7 +94,7 @@ export default function DashboardPage({ publications }) {
             {recentPublications.length === 0 ? (
               <p className="text-gray-400">No recent publications.</p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-0">
                 {recentPublications.map((pub, i) => (
                   <div key={i} className="flex justify-center">
                     <PublicationCard

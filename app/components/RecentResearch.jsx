@@ -68,7 +68,7 @@ const RecentResearch = () => {
   if (error) return <p className="text-red-500">Error: {error}</p>;
 
   return (
-    <div className="shadow-lg rounded-lg p-6 relative">
+    <div className="shadow-lg rounded-lg relative">
       <ToastContainer />
 
       {/* Research Cards */}
@@ -95,7 +95,7 @@ const RecentResearch = () => {
   href={item.link}
   target="_blank"
   rel="noopener noreferrer"
-  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md hover:from-blue-700 hover:to-cyan-700 transition-all duration-200"
+  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 md:text-sm"
   onClick={(e) => e.stopPropagation()}
 >
   Read
@@ -103,7 +103,7 @@ const RecentResearch = () => {
 
               <button
                 onClick={(e) => handleAIClick(e, item)}
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-200"
+                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-200 md:text-sm"
               >
                 🤖 AI Summary
               </button>

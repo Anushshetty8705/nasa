@@ -172,9 +172,7 @@ export default function Home() {
     <main className="min-h-screen bg-gradient-to-br from-blue-900 via-black to-purple-900 font-sans">
       <Navbar active={activeTab} setActive={setActiveTab} />
       <div className="max-w-full mx-5">{content}</div>
-      <footer className="mt-5 text-center text-gray-400 fixed bottom-0 bg-gray-900/95 w-full p-3 text-sm">
-        Powered by NASA Space Biology | Challenge Dashboard
-      </footer>
+     
     </main>
   );
 }
